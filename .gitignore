@@ -1,0 +1,7 @@
+node_modules/
+_metadata/
+*.log
+*.zip
+*.crx
+.DS_Store
+Thumbs.db

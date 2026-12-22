@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Youtrex",
+  "version": "1.0.0",
+  "description": "Lightweight, zero-dependency YouTube quality selector and downloader.",
+  "permissions": ["activeTab", "downloads", "storage", "scripting"],
+  "host_permissions": ["*://*.youtube.com/*"],
+  "background": {
+    "service_worker": "src/background/service_worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Youtrex"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/watch*", "*://*.youtube.com/shorts/*"],
+      "js": ["src/content/youtube_injector.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
