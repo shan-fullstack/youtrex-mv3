@@ -5,13 +5,23 @@
   "description": "Lightweight, zero-dependency YouTube quality selector and downloader.",
   "permissions": ["activeTab", "downloads", "storage", "scripting"],
   "host_permissions": ["*://*.youtube.com/*"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "background": {
     "service_worker": "src/background/service_worker.js",
     "type": "module"
   },
   "action": {
     "default_popup": "src/popup/popup.html",
-    "default_title": "Youtrex"
+    "default_title": "Youtrex",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "content_scripts": [
     {

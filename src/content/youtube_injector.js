@@ -8,10 +8,15 @@
     btn.type = "button";
     btn.title = "Download with Youtrex";
     btn.setAttribute("aria-label", "Download with Youtrex");
+    btn.setAttribute("data-priority", "2");
+    btn.setAttribute("data-tooltip-title", "Download with Youtrex");
+    btn.style.display = "inline-flex";
+    btn.style.alignItems = "center";
+    btn.style.justifyContent = "center";
 
-    // Native-sized crisp download SVG
+    // Matches YouTube's 24x24 white icon style
     btn.innerHTML = `
-      <svg height="100%" viewBox="0 0 24 24" width="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="padding: 11px; box-sizing: border-box;">
+      <svg height="24" viewBox="0 0 24 24" width="24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
         <polyline points="7 10 12 15 17 10"></polyline>
         <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -37,37 +42,29 @@
 
   function injectButton() {
     const rightControls = document.querySelector(".ytp-right-controls");
-    if (!rightControls) return;
-
-    // Already injected
-    if (document.getElementById(BUTTON_ID)) return;
+    if (!rightControls || document.getElementById(BUTTON_ID)) return;
 
     const btn = createDownloadButton();
 
-    // Autoplay button ke bilkul left mein insert karein
-    const autoplayBtn = rightControls.querySelector(".ytp-autonav-toggle-button");
-    if (autoplayBtn) {
-      rightControls.insertBefore(btn, autoplayBtn);
+    // New YouTube layout: .ytp-right-controls-left > button.ytp-autonav-toggle
+    const leftGroup = rightControls.querySelector(".ytp-right-controls-left") || rightControls;
+    const autoplayBtn = leftGroup.querySelector("button.ytp-autonav-toggle");
+
+    if (autoplayBtn && autoplayBtn.parentNode) {
+      autoplayBtn.parentNode.insertBefore(btn, autoplayBtn);
     } else {
-      rightControls.insertBefore(btn, rightControls.firstChild);
+      leftGroup.insertBefore(btn, leftGroup.firstChild);
     }
   }
 
-  // Initial try
   injectButton();
-
-  // YouTube SPA navigation support
   window.addEventListener("yt-navigate-finish", injectButton);
 
-  // Player DOM rebuild hone par dobara inject karein
   const observer = new MutationObserver(() => {
     if (window.location.pathname.startsWith("/watch") && !document.getElementById(BUTTON_ID)) {
       injectButton();
     }
   });
 
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
+  observer.observe(document.body, { childList: true, subtree: true });
 })();
