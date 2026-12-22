@@ -7,9 +7,25 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "YOUTREX_GET_FORMATS") {
+    fetch(`${HELPER_URL}/formats`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: message.url }),
+    })
+      .then((r) => r.json())
+      .then((data) => sendResponse(data))
+      .catch(() => {
+        sendResponse({
+          ok: false,
+          error: "Helper server not running. Start: node server/index.mjs",
+        });
+      });
+    return true;
+  }
+
   if (message?.type === "YOUTREX_DOWNLOAD_CLICK") {
     const safeTitle = sanitizeFilename(message.title);
-    const quality = message.quality || "720p";
 
     chrome.storage.local.set({
       lastVideo: { title: safeTitle, url: message.url, requestedAt: Date.now() },
@@ -18,12 +34,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     fetch(`${HELPER_URL}/download`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url: message.url, quality }),
+      body: JSON.stringify({
+        url: message.url,
+        formatId: message.formatId,
+        type: message.mediaType || "video",
+        label: message.label || "video",
+      }),
     })
       .then((r) => r.json())
       .then((data) => {
         if (data.ok) {
-          sendResponse({ ok: true, jobId: data.jobId, title: safeTitle, quality, dir: data.dir });
+          sendResponse({ ok: true, jobId: data.jobId, dir: data.dir });
         } else {
           sendResponse({ ok: false, error: data.error || "Download failed" });
         }
@@ -31,7 +52,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .catch(() => {
         sendResponse({
           ok: false,
-          error: "Helper server not running. Start it with: node server/index.mjs",
+          error: "Helper server not running. Start: node server/index.mjs",
         });
       });
 
