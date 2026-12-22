@@ -217,6 +217,9 @@
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
+        pointerEvents: "auto",
+        position: "relative",
+        zIndex: "10",
       });
 
       const btn = document.createElement("button");
@@ -235,6 +238,9 @@
         alignItems: "center",
         justifyContent: "center",
         padding: "0",
+        pointerEvents: "auto",
+        position: "relative",
+        zIndex: "10",
       });
       btn.innerHTML = createDownloadSvg();
 
@@ -245,6 +251,7 @@
         btn.style.background = "transparent";
       });
       btn.addEventListener("click", (e) => {
+        e.preventDefault();
         e.stopPropagation();
         toggleMenu(btn);
       });
