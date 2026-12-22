@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,26 +7,30 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header class="header">
-      <div class="brand">Youtrex</div>
-      <span class="badge">MV3</span>
-    </header>
+    <div class="card">
+      <div class="header">
+        <div class="brand">
+          <span class="dot"></span>
+          <h1>Youtrex</h1>
+        </div>
+        <span class="badge" id="server-status">Checking...</span>
+      </div>
 
-    <main class="content">
-      <p id="video-title" class="video-title">Open a YouTube video to download.</p>
-      <p id="video-url" class="video-url"></p>
+      <p class="hint">
+        Open any YouTube <strong>video</strong> or <strong>Short</strong> and click the
+        <strong>download icon</strong> inside the player controls.
+      </p>
 
-      <label for="quality" class="label">Quality</label>
-      <select id="quality" class="select">
-        <option value="1080p">1080p MP4 (Video)</option>
-        <option value="720p" selected>720p MP4 (Video)</option>
-        <option value="480p">480p MP4 (Video)</option>
-        <option value="audio">Audio Only (MP3 / M4A)</option>
-      </select>
+      <div class="active-video" id="active-video" hidden>
+        <div class="label">Active video</div>
+        <div class="title" id="video-title"></div>
+      </div>
 
-      <button id="download-btn" class="btn" disabled>Download</button>
-      <p id="status" class="status"></p>
-    </main>
+      <div class="footer">
+        <span>Zero-dependency MV3</span>
+        <span>v1.0.0</span>
+      </div>
+    </div>
 
     <script type="module" src="popup.js"></script>
   </body>
