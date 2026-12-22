@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Youtrex</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">Youtrex</div>
+      <span class="badge">MV3</span>
+    </header>
+
+    <main class="content">
+      <p id="video-title" class="video-title">Open a YouTube video to download.</p>
+      <p id="video-url" class="video-url"></p>
+
+      <label for="quality" class="label">Quality</label>
+      <select id="quality" class="select">
+        <option value="1080p">1080p MP4 (Video)</option>
+        <option value="720p" selected>720p MP4 (Video)</option>
+        <option value="480p">480p MP4 (Video)</option>
+        <option value="audio">Audio Only (MP3 / M4A)</option>
+      </select>
+
+      <button id="download-btn" class="btn" disabled>Download</button>
+      <p id="status" class="status"></p>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
