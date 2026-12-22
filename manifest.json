@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "description": "Lightweight, zero-dependency YouTube quality selector and downloader.",
   "permissions": ["activeTab", "downloads", "storage", "scripting"],
-  "host_permissions": ["*://*.youtube.com/*"],
+  "host_permissions": [
+    "*://*.youtube.com/*",
+    "http://127.0.0.1:3456/*"
+  ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

@@ -18,7 +18,7 @@ A lightweight, **zero-dependency Chrome Manifest V3** extension for YouTube qual
 ## Setup
 
 ```bash
-git clone [https://github.com/shan-fullstack/youtrex-mv3.git](https://github.com/shan-fullstack/youtrex-mv3.git)
+git clone https://github.com/shan-fullstack/youtrex-mv3.git
 cd youtrex-mv3
 ```
 

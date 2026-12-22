@@ -1,40 +1,9 @@
-import { extractVideoId } from "../shared/utils.js";
-
-const titleEl = document.getElementById("video-title");
-const urlEl = document.getElementById("video-url");
-const qualityEl = document.getElementById("quality");
-const downloadBtn = document.getElementById("download-btn");
-const statusEl = document.getElementById("status");
-
-let currentVideo = null;
-
-async function loadCurrentVideo() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-
-  if (tab?.url && extractVideoId(tab.url)) {
-    currentVideo = {
-      title: tab.title?.replace(" - YouTube", "").trim() || "YouTube Video",
-      url: tab.url,
-    };
-  } else {
-    const { lastVideo } = await chrome.storage.local.get("lastVideo");
-    if (lastVideo?.url) {
-      currentVideo = lastVideo;
-    }
-  }
-
-  if (currentVideo) {
-    titleEl.textContent = currentVideo.title;
-    urlEl.textContent = currentVideo.url;
-    downloadBtn.disabled = false;
-  }
-}
-
 downloadBtn.addEventListener("click", () => {
   if (!currentVideo) return;
 
   const quality = qualityEl.value;
-  statusEl.textContent = `Queued ${quality} download...`;
+  downloadBtn.disabled = true;
+  statusEl.textContent = `Downloading ${quality}...`;
 
   chrome.runtime.sendMessage(
     {
@@ -44,13 +13,12 @@ downloadBtn.addEventListener("click", () => {
       quality,
     },
     (res) => {
+      downloadBtn.disabled = false;
       if (res?.ok) {
-        statusEl.textContent = `Ready: ${res.title} (${quality})`;
+        statusEl.textContent = `Saved to Downloads/Youtrex (${quality})`;
       } else {
-        statusEl.textContent = "Could not queue download.";
+        statusEl.textContent = res?.error || "Download failed.";
       }
     }
   );
 });
-
-loadCurrentVideo();
