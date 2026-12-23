@@ -1,77 +1,67 @@
-# Youtrex MV3
+# Youtrex (MV3)
 
-![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)
-![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-10B981)
-![Chromium](https://img.shields.io/badge/Browser-Chrome%20%7C%20Edge%20%7C%20Brave-0F172A)
-![License](https://img.shields.io/badge/License-MIT-blue)
+A lightweight Chrome Manifest V3 extension for downloading YouTube video and audio directly using a local Node.js helper server (`http://127.0.0.1:3456`).
 
-A lightweight, **zero-dependency Chrome Manifest V3** extension for YouTube quality selection and downloads—built with plain ES modules, native player controls, and a local Node.js helper (`server/index.mjs`) powered by **yt-dlp** and **FFmpeg**.
+## Features
 
-### Highlights
+- **Local Helper Backend:** Runs cleanly on your own PC via Node.js—no external cloud servers, no card required, and avoids datacenter IP blocks.
+- **Portable 1-Click Setup (Windows):** Works from whichever folder you extract or clone it into (`%~dp0`).
+- **Silent Background Execution:** Runs hidden on Windows startup via VBScript with zero visible console window.
+- **Real-Time Progress:** Tracks download progress cleanly from the local helper.
 
-- **In-player download button:** Injects a native-style download icon directly inside `.ytp-right-controls` on `/watch` videos and inside `ytd-shorts-player-controls` (right before `#closed-captioning-button-container`) on `/shorts/`.
-- **YouTube-native dark menu:** Opens a translucent dark dropdown (`rgba(15, 15, 15, 0.90)` with blur) featuring nested **Video** (available resolutions from 8K / 4K / 2K / Full HD down to lower qualities with file sizes) and **Audio** (`MP3 • Best Quality` plus available M4A / WEBM bitrates) submenus.
-- **Fast format fetching & caching:** Loads available formats rapidly via YouTube's InnerTube API (with automatic `yt-dlp -J` fallback), prefetches on navigation, and caches per video URL.
-- **Real downloads & live progress:** Executes downloads, audio extraction, and stream merging via **yt-dlp** and **FFmpeg**, displaying live percentage progress and completion toasts directly on the page.
-- **SPA-aware & auto-closing:** Tracks YouTube client-side navigation (`yt-navigate-finish`), player DOM rebuilds via `MutationObserver`, and automatically hides the menu on scroll or window resize.
-- **Zero external dependencies:** Uses only built-in browser and Node.js APIs with no bundlers or third-party runtime packages.
+---
 
-## Prerequisites
+## Quick Installation (Windows — 1-Click)
 
-Make sure the following are installed and available in your system `PATH`:
+1. Download or clone this repository to any folder on your PC:
+   ```powershell
+   git clone https://github.com/shan-fullstack/youtrex-mv3.git
+   ```
+2. Double-click **`install.bat`** inside the folder.
+   - Checks if **Node.js** is installed (attempts automatic LTS install via `winget` if missing).
+   - Runs `npm install` automatically if `package.json` exists and `node_modules` is missing.
+   - Registers **`run-hidden.vbs`** in Windows Startup (`shell:startup`) so the local helper runs silently in the background on boot.
+   - Starts the helper server right away at `http://127.0.0.1:3456`.
+   - Copies the extension folder path to your clipboard and opens `chrome://extensions/`.
+3. In Chrome:
+   - Turn on **Developer mode** (top-right).
+   - Click **Load unpacked**.
+   - Press `Ctrl + V` and hit **Enter** to load the extension.
 
-- **Node.js** (v18+ recommended; uses built-in `fetch` and `node:http`)
-- **yt-dlp** — handles video/audio downloads and fallback format listing
-- **FFmpeg** — merges adaptive video/audio streams into `.mp4` and converts audio to `.mp3`
+---
 
-Quick check in terminal:
+## Project Launcher Files
 
-```powershell
-node -v
-yt-dlp --version
-ffmpeg -version
-```
+- **`install.bat`** — One-time portable installer (auto-checks Node.js & dependencies, adds Startup shortcut, opens Chrome).
+- **`run-hidden.vbs`** — Runs the helper silently with zero visible console window.
+- **`start-youtrex.bat`** — Portable launcher (`%~dp0`) that starts `node server/index.mjs` from whichever folder it lives in.
 
-## Setup
+---
 
-```bash
-git clone https://github.com/shan-fullstack/youtrex-mv3.git
-cd youtrex-mv3
-```
+## Manual Start (Optional)
 
-To load the extension in Chrome:
-
-1. Open `chrome://extensions`.
-2. Turn on Developer mode.
-3. Click Load unpacked and pick the `youtrex-mv3` folder.
-
-To start the local helper server:
+If you prefer to run the helper manually in a terminal:
 
 ```powershell
 node server/index.mjs
 ```
 
-The helper runs at `http://127.0.0.1:3456` and saves completed downloads to `C:\Users\<YourUsername>\Downloads\Youtrex`.
+Health check: open `http://127.0.0.1:3456/health` (or `/api/health`) in your browser.
 
-## What it includes
+---
 
-- `manifest.json` configured for Manifest V3 with `activeTab`, `downloads`, `storage`, and `scripting` permissions scoped to `*://*.youtube.com/*`.
-- `server/index.mjs` local Node.js HTTP helper providing `/health`, `/formats` (InnerTube + `yt-dlp` fallback), `/download`, and `/status/:jobId` for real-time progress polling.
-- `src/content/youtube_injector.js` to inject the download button on `/watch` and `/shorts/` pages, render the translucent dark Video/Audio submenu, prefetch/cache formats, hide the menu on scroll/resize, and show live progress toasts.
-- `src/background/service_worker.js` as an ES module service worker routing `YOUTREX_GET_FORMATS`, `YOUTREX_DOWNLOAD_CLICK`, and `YOUTREX_CHECK_STATUS` messages to the local helper and persisting `lastVideo` metadata.
-- `src/popup/` (`popup.html`, `popup.css`, `popup.js`) for the dark-themed popup interface, active tab detection, and quick quality selection.
-- `src/shared/utils.js` with zero-dependency helpers (`extractVideoId`, `sanitizeFilename`, and `formatBytes`).
+## Uninstall / Stop Background Helper
 
-## Limitations
+1. Press `Win + R`, type `shell:startup`, and delete **`YoutrexHelper.lnk`**.
+2. Open Task Manager (`Ctrl + Shift + Esc`) and end the **`node.exe`** process running the helper (or restart your PC).
+3. Remove the extension from `chrome://extensions/`.
 
-- Requires the local Node.js helper (`node server/index.mjs`) to be running along with `yt-dlp` and `FFmpeg` on your system `PATH`.
-- Chrome Web Store policies restrict YouTube video downloading extensions, so this repository is intended for local unpacked use in Developer mode.
-- YouTube frequently updates its player DOM classes and InnerTube API responses, which may occasionally require selector updates in `youtube_injector.js` or relying on the `yt-dlp` fallback.
+---
 
-## Maintainer
+## Author
 
-Zeeshan Ali (Shan), [@shan-fullstack](https://github.com/shan-fullstack), shan.fullstack@gmail.com
+- **Zeeshan Ali** — [shan-fullstack](https://github.com/shan-fullstack)
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT
